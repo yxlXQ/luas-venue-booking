@@ -1,0 +1,39 @@
+name: attach-release-asset
+
+# 本地到 uploads.github.com 的网络经常被阻断，这里让 GitHub 的 runner 代传：
+# 先把 APK 放进仓库（如 dist/），再手动触发本工作流，把它挂到指定 Release 上。
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag，例如 v2.9"
+        required: true
+      file:
+        description: "仓库内 APK 路径"
+        required: true
+        default: "dist/lanwenli-reservation-2.9.apk"
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Upload asset to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          FILE: ${{ inputs.file }}
+        run: |
+          set -euo pipefail
+          test -f "$FILE"
+          name="lanwenli-reservation-${TAG#v}.apk"
+          cp "$FILE" "/tmp/$name"
+          gh release upload "$TAG" "/tmp/$name" --clobber
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name)  \(.size) bytes"'
