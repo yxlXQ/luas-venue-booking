@@ -578,6 +578,27 @@ object Repo {
         return out.sortedBy { it.start }
     }
 
+    // ---------------- 签退 ----------------
+    /** 普通用户签退的 signEventMode；2026-12-05 用真实预约验证：mode=2 返回「操作成功」 */
+    const val SIGN_OUT_MODE = 2
+
+    data class SignOutResult(val ok: Boolean, val message: String)
+
+    fun signOut(occupyId: String, mode: Int = SIGN_OUT_MODE): SignOutResult {
+        val obj = call { t ->
+            Api.postJson(
+                "sign-manage-event-record/signOut",
+                JSONObject().put("occupyId", occupyId).put("signEventMode", mode),
+                t,
+            )
+        }
+        val code = obj.optString("errCode")
+        val msg = obj.optString("customMess").ifBlank {
+            if (code == "0000") "已签退" else "签退失败"
+        }
+        return SignOutResult(code == "0000", msg)
+    }
+
     // ---------------- 计费规则 / 金额预估 ----------------
     private val chargeCache = java.util.concurrent.ConcurrentHashMap<String, List<ChargeRule>>()
 

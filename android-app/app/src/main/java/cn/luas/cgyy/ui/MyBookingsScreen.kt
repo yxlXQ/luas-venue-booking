@@ -1,6 +1,7 @@
 package cn.luas.cgyy.ui
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -79,9 +82,13 @@ fun MyBookingsScreen(onBack: () -> Unit) {
     var fees by remember { mutableStateOf<Map<String, FeeInfo>?>(null) }
     var pendingPay by remember { mutableStateOf<PayOrder?>(null) }
     var showGuide by remember { mutableStateOf(false) }
+    var signTarget by remember { mutableStateOf<MyBooking?>(null) }
+    var signBusy by remember { mutableStateOf(false) }
+    var signError by remember { mutableStateOf<String?>(null) }
 
     BackHandler {
         when {
+            signTarget != null -> if (!signBusy) signTarget = null
             cancelTarget != null -> if (!busy) cancelTarget = null
             pendingPay != null -> pendingPay = null
             showGuide -> showGuide = false
@@ -203,9 +210,14 @@ fun MyBookingsScreen(onBack: () -> Unit) {
                             item = item,
                             fee = fees?.get(item.occupyId),
                             feeLoading = fees == null,
+                            inUse = item.inUse(),
                             onCancel = {
                                 cancelError = null
                                 cancelTarget = item
+                            },
+                            onSignOut = {
+                                signError = null
+                                signTarget = item
                             },
                             onFee = { openFee(item) },
                         )
@@ -272,6 +284,63 @@ fun MyBookingsScreen(onBack: () -> Unit) {
             },
             dismissButton = {
                 TextButton(enabled = !busy, onClick = { cancelTarget = null }) { Text("返回", color = InkSecondary) }
+            },
+        )
+    }
+
+    val st = signTarget
+    if (st != null) {
+        AlertDialog(
+            onDismissRequest = { if (!signBusy) signTarget = null },
+            shape = RoundedCornerShape(20.dp),
+            containerColor = Surface,
+            title = { Text("确认签退", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
+            text = {
+                Column {
+                    Text(st.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+                    Spacer(Modifier.height(4.dp))
+                    Text("${st.start} ~ ${st.end.substringAfter(" ")}", fontSize = 12.5.sp, color = InkSecondary)
+                    Spacer(Modifier.height(8.dp))
+                    Text("签退后本次使用结束，场地释放。", fontSize = 11.5.sp, color = InkTertiary)
+                    if (signError != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(signError!!, fontSize = 12.5.sp, color = Danger)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !signBusy,
+                    onClick = {
+                        signBusy = true
+                        signError = null
+                        scope.launch {
+                            val r = runCatching {
+                                withContext(Dispatchers.IO) { Repo.signOut(st.occupyId) }
+                            }
+                            signBusy = false
+                            val result = r.getOrNull()
+                            if (result == null) {
+                                signError = r.exceptionOrNull()?.message ?: "签退失败"
+                            } else if (result.ok) {
+                                signTarget = null
+                                tick++
+                                Toast.makeText(ctx, result.message, Toast.LENGTH_SHORT).show()
+                            } else {
+                                signError = result.message
+                            }
+                        }
+                    },
+                ) {
+                    if (signBusy) {
+                        CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(16.dp), color = Accent)
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text("确认签退", color = Accent)
+                }
+            },
+            dismissButton = {
+                TextButton(enabled = !signBusy, onClick = { signTarget = null }) { Text("返回", color = InkSecondary) }
             },
         )
     }
@@ -404,7 +473,9 @@ private fun BookingCard(
     item: MyBooking,
     fee: FeeInfo?,
     feeLoading: Boolean,
+    inUse: Boolean,
     onCancel: () -> Unit,
+    onSignOut: () -> Unit,
     onFee: () -> Unit,
 ) {
     AppCard {
@@ -450,17 +521,39 @@ private fun BookingCard(
                         .padding(horizontal = 2.dp, vertical = 8.dp),
                 )
                 Spacer(Modifier.weight(1f))
-                Text(
-                    "取消预约",
-                    fontSize = 12.5.sp,
-                    color = Danger,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onCancel() }
-                        .padding(horizontal = 2.dp, vertical = 8.dp),
-                )
+                if (inUse) {
+                    Text(
+                        "签退",
+                        fontSize = 12.5.sp,
+                        color = Accent,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onSignOut() }
+                            .padding(horizontal = 2.dp, vertical = 8.dp),
+                    )
+                } else {
+                    Text(
+                        "取消预约",
+                        fontSize = 12.5.sp,
+                        color = Danger,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onCancel() }
+                            .padding(horizontal = 2.dp, vertical = 8.dp),
+                    )
+                }
             }
         }
     }
+}
+
+private val BOOKING_DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+private fun MyBooking.inUse(): Boolean {
+    val s = runCatching { LocalDateTime.parse(start, BOOKING_DT) }.getOrNull() ?: return false
+    val e = runCatching { LocalDateTime.parse(end, BOOKING_DT) }.getOrNull() ?: return false
+    val now = LocalDateTime.now()
+    return !now.isBefore(s) && now.isBefore(e)
 }

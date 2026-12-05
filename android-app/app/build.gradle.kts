@@ -23,8 +23,8 @@ android {
         minSdk = 26
         targetSdk = 35
         manifestPlaceholders["reminderExported"] = "false"
-        versionCode = 29
-        versionName = "2.7.1"
+        versionCode = 30
+        versionName = "2.9"
     }
 
     buildTypes {

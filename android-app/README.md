@@ -47,6 +47,7 @@
 - **预约**：点空闲时段可以多选，相邻时段自动合并为一次预约（例如 12:00-14:00 连续两段），底部条显示「已选 N 段 / 起止时间」→ 确认（场地、日期、时段、预约人）→ 提交成功后有成功提示，首页自动刷新占用。非相邻的时段不能拼成一次预约。
   - 提交前按场地规则校验：最早提前多久、最远几天内、时段是否在开放块内。
 - **我的预约**：列出当前账号未结束的预约，每条记录直接显示**支付状态徽标**（`待支付 ¥6.00` / `已支付` / `无账单`），可一键取消（二次确认），取消后列表自动刷新；每条记录可打开「账单 / 支付」。
+- **签退**：进行中的预约可「签退」，二次确认后调用 `sign-manage-event-record/signOut`，成功后本次使用结束、场地释放。
   - 账单状态不永久缓存：本地只保留 15 秒，进入列表/下拉刷新都会强制向服务端重新取；从易校园支付页返回时（`ON_RESUME`）自动刷新一次。
   - 若 App 在后台被系统杀掉，重新打开时会用记住的账号密码自动登录，不再停在登录页。
 - **账单与支付**：收费资源预约成功后自动生成账单，App 显示金额、支付状态和截止时间；点「去支付」后选择「打开易校园」或「浏览器打开」。
@@ -113,6 +114,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 - 查询接口：`sys/getCheckCode`、`sys/loginNew`、`resmanageinfo/queryList`、`resourceTypeStatus/queryPageForNew`、`subManageTimeConfig/selectTimeBlock`、`sub/occupy/queryResUseOccupyByResId`、`resUseLockTime/queryLockTime`。
 - 预约接口：`subManageTimeConfig/queryManageTimeConfigRuleByResId`（规则）、`sub/occupy/doOccupy`（提交）、`sub/occupy/cancelOccupy`（取消）、`subUseRecord/queryReservationRecord`（我的预约，按 `userId` 分页取最后几页）。
+- 签退接口：`sign-manage-event-record/signOut`（`occupyId` + `signEventMode=2`）。
 - 支付接口：`chargeManageUseFee/selectChargeManageUseFeeInfoIdAndUserId`（账单）、`pay/createOrder`（返回 `cashier_url`）、`pay/getOrder`（查询支付结果）、`pay/refundOrder`（退款，由取消预约触发，App 不单独调用）。收费规则来自 `chargeManageItemConfig/getByInfoId`。
 - `doOccupy` 的请求体按系统页面实际参数组装：`users`、`jobNum`、`userId`、`infoId`、`occupyTimeStart/End`、`occupyType=1`、`resUseType=0`、`timeChooseType`（1 自由时段 / 2 时段块）、`isInvite`、`location` 等。
 - 所有 GET 参数都按系统要求做「13 位随机 + Base64 + 6 位随机」混淆；响应可能是明文 JSON、混淆串或 gzip。
