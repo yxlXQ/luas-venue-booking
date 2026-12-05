@@ -71,6 +71,28 @@ gradle assembleDebug
 > 首次构建前在 `local.properties` 里写好 `sdk.dir`（指向本机 Android SDK），或让 Android Studio 自动生成。
 > 项目路径含中文时，`gradle.properties` 里的 `android.overridePathCheck=true` 是必需的。
 
+### 构建正式版（签名）
+
+发布包用仓库外的 `android-app/keystore.properties` 签名（已 gitignore，不入库）：
+
+```
+storeFile=D:/keys/release.jks
+storePassword=******
+keyAlias=luas
+keyPassword=******
+```
+
+```bash
+cd android-app
+gradle assembleRelease
+# 产物：app/build/outputs/apk/release/app-release.apk
+```
+
+没有 `keystore.properties` 时，release 产物是不签名的 `app-release-unsigned.apk`。
+
+> `keystore.properties` 按 ISO-8859-1 解析，`storeFile` 请用**纯 ASCII 路径**，中文路径会被读成乱码而找不到文件。
+> 同理，构建目录含中文时部分 JVM 工具链会转义路径出错，遇到 `source file or directory not found` 属此类，换个 ASCII 目录构建即可。
+
 安装到手机（debug 签名，装前需在系统设置里允许未知来源应用）：
 
 ```bash
