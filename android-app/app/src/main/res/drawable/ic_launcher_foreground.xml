@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 场地图标：屋顶 + 门 + 三条时段线 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,50 L54,34 L78,50 L78,52 L30,52 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,56 L74,56 L74,78 L34,78 Z" />
+    <path
+        android:fillColor="#1B5CA8"
+        android:pathData="M50,78 L50,64 L58,64 L58,78 Z" />
+    <path
+        android:fillColor="#7FB2E5"
+        android:pathData="M38,60 L46,60 L46,64 L38,64 Z" />
+    <path
+        android:fillColor="#7FB2E5"
+        android:pathData="M62,60 L70,60 L70,64 L62,64 Z" />
+</vector>
