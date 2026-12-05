@@ -7,6 +7,8 @@
 
 数据全部直连学校系统 `cgyy.luas.edu.cn` 自身的接口，不经过任何第三方服务器，也不上传、不收集任何数据。
 
+**下载安装**：[v2.7 正式版 APK](https://github.com/yxlXQ/luas-venue-booking/releases/latest)（Android 8.0+，release 签名）
+
 | 登录 | 场馆占用 | 区域筛选 |
 | :--: | :--: | :--: |
 | ![](android-app/screenshots/01-login.png) | ![](android-app/screenshots/02-occupancy.png) | ![](android-app/screenshots/03-region-filter.png) |
