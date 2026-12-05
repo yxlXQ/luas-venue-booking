@@ -1,7 +1,7 @@
 name: attach-release-asset
 
 # 本地到 uploads.github.com 的网络经常被阻断，这里让 GitHub 的 runner 代传：
-# 先把 APK 放进仓库（如 dist/），再手动触发本工作流，把它挂到指定 Release 上。
+# 先把 APK 提交进仓库（临时目录，挂完后可删），再手动触发本工作流，把它挂到指定 Release 上。
 
 on:
   workflow_dispatch:
@@ -10,9 +10,8 @@ on:
         description: "Release tag，例如 v2.9"
         required: true
       file:
-        description: "仓库内 APK 路径"
+        description: "仓库内 APK 路径，例如 dist/xxx.apk 或 release/xxx.apk"
         required: true
-        default: "dist/lanwenli-reservation-2.9.apk"
 
 permissions:
   contents: write
