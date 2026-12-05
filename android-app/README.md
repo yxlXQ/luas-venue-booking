@@ -3,6 +3,8 @@
 兰州文理学院资源预约系统（cgyy.luas.edu.cn）的安卓客户端：**登录 → 选场地、日期、时段 → 看占用 → 直接预约 / 取消预约 → 支付账单 / 申请退款**。
 接口全部走系统自己的 `/hzsun-resm` 接口，与桌面工具 [desktop-tool](../desktop-tool/) 同源。
 
+> **非官方客户端**：与兰州文理学院无隶属、授权或合作关系，详见 [免责声明](../DISCLAIMER.md)。
+
 | 登录 | 场馆占用 | 区域筛选 |
 |---|---|---|
 | ![](screenshots/01-login.png) | ![](screenshots/02-occupancy.png) | ![](screenshots/03-region-filter.png) |
