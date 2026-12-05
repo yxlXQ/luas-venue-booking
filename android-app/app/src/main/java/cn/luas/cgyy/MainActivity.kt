@@ -80,6 +80,7 @@ private fun App() {
     var reload by remember { mutableIntStateOf(0) }
     var autoLoginDone by remember { mutableStateOf(false) }
     var showPermDialog by remember { mutableStateOf(false) }
+    var showDisclaimer by remember { mutableStateOf(!prefs.getBoolean("disclaimer_ack", false)) }
     val notifLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
@@ -143,8 +144,32 @@ private fun App() {
         }
     }
 
-    if (showPermDialog) {
+    if (showDisclaimer) {
         AlertDialog(
+            onDismissRequest = {
+                showDisclaimer = false
+                prefs.edit().putBoolean("disclaimer_ack", true).apply()
+            },
+            title = { Text("免责声明") },
+            text = {
+                Text(
+                    "本应用是个人开发的非官方客户端，与兰州文理学院官方没有任何关系，" +
+                        "未获学校授权、委托或认可。\n\n" +
+                        "仅限使用本人账号查询与预约。预约、支付、退款以学校系统的实际记录为准，" +
+                        "因使用本应用产生的后果由使用者自行承担。\n\n" +
+                        "请勿采集、留存或传播他人的预约信息与个人信息。",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDisclaimer = false
+                    prefs.edit().putBoolean("disclaimer_ack", true).apply()
+                }) { Text("我知道了") }
+            },
+        )
+    }
+
+    if (showPermDialog) {        AlertDialog(
             onDismissRequest = {
                 showPermDialog = false
                 prefs.edit().putBoolean("notif_asked", true).apply()

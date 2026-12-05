@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cn.luas.cgyy.data.Repo
@@ -201,7 +202,15 @@ fun LoginScreen(prefs: SharedPreferences, onLoggedIn: (UserSession) -> Unit) {
                 }
             }
 
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(28.dp))
+            Text(
+                "非官方客户端 · 与兰州文理学院官方无关",
+                fontSize = 11.sp,
+                color = InkTertiary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
