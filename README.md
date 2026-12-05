@@ -10,7 +10,9 @@
 > ⚠️ **本项目是非官方第三方工具，与兰州文理学院官方没有任何关系。**
 > 未获学校授权、委托或认可，不代表学校立场。请先阅读 [完整免责声明](DISCLAIMER.md)。
 
-**下载安装**：[v2.7.1 正式版 APK](https://github.com/yxlXQ/luas-venue-booking/releases/latest)（Android 8.0+，release 签名）
+**下载安装**：[lanwenli-reservation-2.7.1.apk](dist/lanwenli-reservation-2.7.1.apk)（Android 8.0+，release 签名，SHA-256 见 [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt)）
+
+> Release 页面暂时挂不上附件（`uploads.github.com` 被网络阻断），安装包直接放在仓库 `dist/` 里。
 
 | 登录 | 场馆占用 | 区域筛选 |
 | :--: | :--: | :--: |

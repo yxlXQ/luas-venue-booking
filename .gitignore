@@ -5,6 +5,7 @@ android-app/build/
 android-app/app/build/
 android-app/captures/
 *.apk
+!dist/*.apk
 *.aab
 *.ap_
 *.iml
